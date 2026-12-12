@@ -139,6 +139,16 @@ export class ArgoCd extends pulumi.ComponentResource {
       ].join("\n"),
       { dependsOn: installed, parent: this },
     );
+
+    // Same plain-kubectl-patch reasoning as argocd-server-rollouts-extension above, applied to
+    // the Service instead of the Deployment - a ServicePatch resource would hit the same
+    // live-GET-during-preview failure on a from-scratch cluster.
+    this.k8sProvider.runCommand(
+      "argocd-server-tailscale-expose",
+      "sudo k0s kubectl patch service argocd-server -n argocd --type merge -p " +
+        `'{"metadata":{"annotations":{"tailscale.com/expose":"true","tailscale.com/hostname":"argocd"}}}'`,
+      { dependsOn: installed, parent: this },
+    );
   }
 
   private applyRootApp(dependsOn: pulumi.Resource | pulumi.Resource[]): pulumi.Resource {
