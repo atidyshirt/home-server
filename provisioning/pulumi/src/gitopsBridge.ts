@@ -9,9 +9,9 @@ export interface GitopsBridgeInstallOptions {
 // One label per addon-*-appset.yaml cluster-generator selector (see
 // docs/adr/gate-addon-stacks-via-pulumi-managed-cluster-labels.md). "platform" covers the
 // core addons that are always expected to be on together; coredns-lan/monitoring/golfapp/
-// graphify-ui/golfapp-preview/n8n are independently toggleable since each is optional on its
-// own. golfapp-preview stays false until ATI-80 (per-PR image builds, a golf-ai-experiment CI
-// change) lands - see docs/adr/golfapp-pr-preview-environments.md.
+// graphify-ui/golfapp-preview/n8n/blocky/tailscale-operator are independently toggleable since
+// each is optional on its own. golfapp-preview stays false until ATI-80 (per-PR image builds, a
+// golf-ai-experiment CI change) lands - see docs/adr/golfapp-pr-preview-environments.md.
 interface AddonToggles {
   platform: boolean;
   "coredns-lan": boolean;
@@ -20,6 +20,8 @@ interface AddonToggles {
   "graphify-ui": boolean;
   "golfapp-preview": boolean;
   n8n: boolean;
+  blocky: boolean;
+  "tailscale-operator": boolean;
 }
 
 export class GitopsBridge extends pulumi.ComponentResource {

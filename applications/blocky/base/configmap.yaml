@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blocky-config
+  namespace: blocky
+data:
+  config.yml.tmpl: |
+    upstreams:
+      groups:
+        default:
+          - https://1.1.1.1/dns-query
+          - https://9.9.9.9/dns-query
+
+    conditional:
+      mapping:
+        PLACEHOLDER_DOMAIN: coredns-lan.coredns-lan.svc.cluster.local:53
+
+    blocking:
+      denylists:
+        ads:
+          - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+      clientGroupsBlock:
+        default:
+          - ads
+      blockType: zeroIp
+
+    caching:
+      minTime: 30s

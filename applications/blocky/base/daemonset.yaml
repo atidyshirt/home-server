@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: blocky
+  namespace: blocky
+spec:
+  updateStrategy:
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 0
+  selector:
+    matchLabels:
+      app: blocky
+  template:
+    metadata:
+      labels:
+        app: blocky
+      annotations:
+        addons_domain: placeholder-domain
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      initContainers:
+        - name: render-config
+          image: busybox:1.36
+          env:
+            - name: DOMAIN
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.annotations['addons_domain']
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /etc/blocky
+              sed "s/PLACEHOLDER_DOMAIN/$DOMAIN/g" /template/config.yml.tmpl > /etc/blocky/config.yml
+          volumeMounts:
+            - name: config-template
+              mountPath: /template
+            - name: rendered
+              mountPath: /etc/blocky
+      containers:
+        - name: blocky
+          image: ghcr.io/0xerr0r/blocky:v0.38.0
+          env:
+            - name: BLOCKY_CONFIG_FILE
+              value: /etc/blocky/config.yml
+          ports:
+            - containerPort: 53
+              protocol: UDP
+            - containerPort: 53
+              protocol: TCP
+          volumeMounts:
+            - name: rendered
+              mountPath: /etc/blocky
+      volumes:
+        - name: config-template
+          configMap:
+            name: blocky-config
+        - name: rendered
+          emptyDir: {}

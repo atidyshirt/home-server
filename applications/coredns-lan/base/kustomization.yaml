@@ -4,3 +4,4 @@ resources:
   - configmap-corefile.yaml
   - configmap-zone.yaml
   - daemonset.yaml
+  - service.yaml

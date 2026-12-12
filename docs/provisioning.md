@@ -67,6 +67,8 @@ Router/network/IdP-dashboard specific — can't be automated from here.
     }
   };
   ```
+- **Tailscale operator OAuth client** (see [docs/adr/use-tailscale-operator-for-tailnet-exposure.md](adr/use-tailscale-operator-for-tailnet-exposure.md)): in the [Tailscale admin console](https://login.tailscale.com/admin/settings/oauth), create an OAuth client scoped `devices:write`, tagged `tag:k8s-operator`. Add ACL rules granting `tag:k8s-operator` ownership of `tag:k8s-operator` and `tag:k8s` (the operator tags the proxies it creates). Enable **DNS → HTTPS Certificates**, required for `*.ts.net` certs to be issued. Store the client ID/secret in 1Password at `vaults/homelab/items/tailscale.oauth`, with fields labeled exactly `client_id` and `client_secret`.
+- **Blocky on your home wifi**: no router/DHCP change needed — the router's existing `homelab.arpa` conditional-forward rule keeps working unchanged. To get ad-blocking on a device, manually set that device's DNS server to `192.168.1.146` (the Pi's existing LAN IP); it'll resolve `homelab.arpa`, block ad/tracker domains, and forward everything else upstream. Leave it on the router/ISP default DNS to opt out.
 
 ## Adding a transient laptop worker node
 
