@@ -24,3 +24,4 @@ Format: [Michael Nygard's ADR template](https://github.com/architecture-decision
 - [Use the Tailscale Kubernetes operator for tailnet-only service exposure](use-tailscale-operator-for-tailnet-exposure.md)
 - [Run Blocky as an optional, opt-in DNS resolver](run-blocky-as-optional-dns-resolver.md)
 - [Expose the API server to Claude cloud sessions via Tailscale Funnel](expose-api-server-to-claude-via-funnel.md)
+- [Give Claude cluster access over the tailnet](give-claude-cluster-access-over-the-tailnet.md)

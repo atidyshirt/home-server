@@ -16,7 +16,7 @@ spec:
       project: platform
       info:
         - name: Documentation
-          value: https://tailscale.com/kb/1439/kubernetes-operator-cluster-ingress
+          value: https://github.com/atidyshirt/home-server/blob/main/docs/adr/give-claude-cluster-access-over-the-tailnet.md
       source:
         repoURL: '{{metadata.annotations.addons_repo_url}}'
         targetRevision: '{{metadata.annotations.addons_repo_revision}}'
