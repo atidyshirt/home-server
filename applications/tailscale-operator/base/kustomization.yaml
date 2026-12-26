@@ -8,6 +8,13 @@ helmCharts:
     releaseName: tailscale-operator
     namespace: tailscale
     includeCRDs: true
+    valuesInline:
+      operatorConfig:
+        resources:
+          requests:
+            memory: 64Mi
+          limits:
+            memory: 256Mi
 
 resources:
   - onepassword-items.yaml

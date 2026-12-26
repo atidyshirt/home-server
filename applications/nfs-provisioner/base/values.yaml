@@ -10,3 +10,9 @@ storageClass:
   name: workspace-nfs
   accessModes: ReadWriteMany
   reclaimPolicy: Delete
+
+resources:
+  requests:
+    memory: 32Mi
+  limits:
+    memory: 128Mi

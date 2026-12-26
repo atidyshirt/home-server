@@ -15,8 +15,6 @@ spec:
     spec:
       project: platform
       info:
-        - name: Web
-          value: 'argo-workflows.{{metadata.annotations.addons_domain}}'
         - name: Documentation
           value: https://argo-workflows.readthedocs.io/
         - name: Source Code

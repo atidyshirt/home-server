@@ -1,6 +1,12 @@
 podAnnotations:
   addons_domain: placeholder-domain
 
+resources:
+  requests:
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
 config:
   issuer: https://dex.PLACEHOLDER_DOMAIN
   storage:

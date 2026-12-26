@@ -42,6 +42,11 @@ spec:
       containers:
         - name: blocky
           image: ghcr.io/0xerr0r/blocky:v0.38.0
+          resources:
+            requests:
+              memory: 64Mi
+            limits:
+              memory: 512Mi
           env:
             - name: BLOCKY_CONFIG_FILE
               value: /etc/blocky/config.yml

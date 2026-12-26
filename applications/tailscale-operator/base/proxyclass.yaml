@@ -6,6 +6,11 @@ spec:
   statefulSet:
     pod:
       tailscaleContainer:
+        resources:
+          requests:
+            memory: 64Mi
+          limits:
+            memory: 256Mi
         env:
           # Keep at kuberouter.mtu (ensure-k0s.sh) minus 80 bytes for WireGuard, or each full packet splits.
           - name: TS_DEBUG_MTU
