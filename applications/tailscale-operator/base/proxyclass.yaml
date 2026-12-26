@@ -1,0 +1,12 @@
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: low-mtu
+spec:
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        env:
+          # Keep at kuberouter.mtu (ensure-k0s.sh) minus 80 bytes for WireGuard, or each full packet splits.
+          - name: TS_DEBUG_MTU
+            value: "1120"
