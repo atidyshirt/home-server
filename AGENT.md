@@ -237,7 +237,8 @@ Two gaps the gitops-bridge/git-managed layers can't reach, patched directly onto
   traffic. Patching `kube-system`'s CoreDNS ConfigMap directly conflicts with k0s's own field
   manager (confirmed empirically, `--force-conflicts` would fight k0s's reconciler on every
   future k0s update) — used a scoped `hostAliases` entry on `argocd-server` instead
-  (`dex.<domain>` -> node LAN IP) so it can resolve just what it needs to reach Dex.
+  (`dex.<tailnet>` -> the fixed IP of the `dex-tailnet` Service) so it can reach Dex. See
+  [docs/adr/serve-all-apps-on-the-tailnet.md](docs/adr/serve-all-apps-on-the-tailnet.md).
 - ArgoCD's own outbound Go HTTP client doesn't trust the self-signed CA (that's a separate
   trust store from the browser-local one you manually trust per docs/provisioning.md) — an
   initContainer (same `argocd` image, so the same base system CA bundle) appends the CA cert

@@ -31,7 +31,7 @@ spec:
       project: golf-application
       info:
         - name: Web
-          value: 'golf-pr-{{number}}.{{metadata.annotations.addons_domain}}'
+          value: 'https://golf-pr-{{number}}.{{metadata.annotations.addons_tailnet_domain}}'
         - name: Pull Request
           value: '{{html_url}}'
         - name: Source Code
@@ -43,17 +43,19 @@ spec:
         targetRevision: main
         path: deploy/overlays/pr-preview
         kustomize:
+          commonAnnotations:
+            addons_tailnet_domain: '{{metadata.annotations.addons_tailnet_domain}}'
           images:
             - 'ghcr.io/atidyshirt/golfapp-api:{{head_sha}}'
             - 'ghcr.io/atidyshirt/golfapp-web:{{head_sha}}'
           patches:
             - target:
-                kind: HTTPRoute
+                kind: Ingress
                 name: golfapp-web
               patch: |-
                 - op: replace
-                  path: /spec/hostnames/0
-                  value: 'golf-pr-{{number}}.{{metadata.annotations.addons_domain}}'
+                  path: /spec/tls/0/hosts/0
+                  value: 'golf-pr-{{number}}'
       destination:
         server: https://kubernetes.default.svc
         namespace: 'golf-pr-{{number}}'

@@ -18,9 +18,9 @@ spec:
       project: golf-application
       info:
         - name: Web
-          value: 'golf.{{metadata.annotations.addons_domain}}'
+          value: 'https://golf.{{metadata.annotations.addons_tailnet_domain}}'
         - name: Preview
-          value: 'golf-preview.{{metadata.annotations.addons_domain}}'
+          value: 'https://golf-preview.{{metadata.annotations.addons_tailnet_domain}}'
         - name: Deployment
           value: https://github.com/atidyshirt/golfapp-platform
         - name: Source Code
@@ -32,6 +32,7 @@ spec:
         kustomize:
           commonAnnotations:
             addons_domain: '{{metadata.annotations.addons_domain}}'
+            addons_tailnet_domain: '{{metadata.annotations.addons_tailnet_domain}}'
       destination:
         server: https://kubernetes.default.svc
         namespace: golf

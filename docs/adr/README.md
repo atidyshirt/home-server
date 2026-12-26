@@ -22,6 +22,7 @@ Format: [Michael Nygard's ADR template](https://github.com/architecture-decision
 - [Gate addon stacks behind Pulumi-managed cluster labels](gate-addon-stacks-via-pulumi-managed-cluster-labels.md)
 - [Add a transient laptop worker node](add-transient-laptop-worker-node.md)
 - [Use the Tailscale Kubernetes operator for tailnet-only service exposure](use-tailscale-operator-for-tailnet-exposure.md)
+- [Serve all apps on the tailnet](serve-all-apps-on-the-tailnet.md)
 - [Run Blocky as an optional, opt-in DNS resolver](run-blocky-as-optional-dns-resolver.md)
 - [Expose the API server to Claude cloud sessions via Tailscale Funnel](expose-api-server-to-claude-via-funnel.md)
 - [Give Claude cluster access over the tailnet](give-claude-cluster-access-over-the-tailnet.md)

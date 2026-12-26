@@ -19,3 +19,4 @@ helmCharts:
 resources:
   - onepassword-items.yaml
   - proxyclass.yaml
+  - dex-service.yaml
