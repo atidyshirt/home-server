@@ -44,7 +44,7 @@ if [[ ! -d "${WORK}/home-server" ]]; then
   git clone -q https://github.com/atidyshirt/home-server.git "${WORK}/home-server" || echo "clone failed" >&2
 fi
 
-cd "${WORK}"
+cd "${WORK}" || exit 1
 while true; do
   if [[ -f "${READY}" ]] && claude auth status >/dev/null 2>&1; then
     # bash gives background jobs an ignored SIGINT and /dev/null as stdin.
