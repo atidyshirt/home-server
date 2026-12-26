@@ -2,7 +2,8 @@
 
 ## Status
 
-Proposed
+Superseded by
+[give-claude-cluster-access-over-the-tailnet.md](give-claude-cluster-access-over-the-tailnet.md)
 
 ## Context
 
