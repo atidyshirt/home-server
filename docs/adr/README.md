@@ -25,3 +25,4 @@ Format: [Michael Nygard's ADR template](https://github.com/architecture-decision
 - [Run Blocky as an optional, opt-in DNS resolver](run-blocky-as-optional-dns-resolver.md)
 - [Expose the API server to Claude cloud sessions via Tailscale Funnel](expose-api-server-to-claude-via-funnel.md)
 - [Give Claude cluster access over the tailnet](give-claude-cluster-access-over-the-tailnet.md)
+- [Run Claude Code on the Pi](run-claude-code-on-the-pi.md)

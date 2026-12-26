@@ -75,6 +75,10 @@ Router/network/IdP-dashboard specific — can't be automated from here.
   kubectl auth can-i get secrets -A   # must print "no"
   claude remote-control
   ```
+- **Claude Code on the Pi** (see [docs/adr/run-claude-code-on-the-pi.md](adr/run-claude-code-on-the-pi.md)): sign in one time, and again when the login expires. Then open [claude.ai/code](https://claude.ai/code).
+  ```bash
+  ssh -t clusteradmin@home-server.local "sudo k0s kubectl exec -it -n claude-code deploy/claude-code -- claude-setup"
+  ```
 - **Blocky on your home wifi**: no router/DHCP change needed — the router's existing `homelab.arpa` conditional-forward rule keeps working unchanged. To get ad-blocking on a device, manually set that device's DNS server to `192.168.1.146` (the Pi's existing LAN IP); it'll resolve `homelab.arpa`, block ad/tracker domains, and forward everything else upstream. Leave it on the router/ISP default DNS to opt out.
 
 ## Adding a transient laptop worker node

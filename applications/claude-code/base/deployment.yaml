@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: claude-code
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: claude-code
+  template:
+    metadata:
+      labels:
+        app: claude-code
+    spec:
+      serviceAccountName: claude-code
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: home-owner
+          image: node:24-bookworm
+          command: [chown, '1000:1000', /home/node]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN]
+          volumeMounts:
+            - name: home
+              mountPath: /home/node
+      containers:
+        - name: claude-code
+          image: node:24-bookworm
+          command: [claude-start]
+          stdin: true
+          tty: true
+          env:
+            - name: HOME
+              value: /home/node
+            - name: NPM_CONFIG_PREFIX
+              value: /home/node/.npm-global
+            - name: PATH
+              value: /home/node/.npm-global/bin:/home/node/.local/bin:/opt/claude-code:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: '2'
+              memory: 1Gi
+          volumeMounts:
+            - name: home
+              mountPath: /home/node
+            - name: scripts
+              mountPath: /opt/claude-code
+      volumes:
+        - name: home
+          hostPath:
+            path: /var/lib/claude-code
+            type: DirectoryOrCreate
+        - name: scripts
+          configMap:
+            name: claude-code-scripts
+            defaultMode: 0555
