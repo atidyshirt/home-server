@@ -31,7 +31,7 @@ config:
       secret: PLACEHOLDER_GOLFAPP_CLIENT_SECRET
       redirectURIs:
         - https://golf.PLACEHOLDER_DOMAIN/api/auth/dex/callback
-        - https://golf-canary.PLACEHOLDER_DOMAIN/api/auth/dex/callback
+        - https://golf-preview.PLACEHOLDER_DOMAIN/api/auth/dex/callback
   connectors:
     - type: oidc
       id: auth0
