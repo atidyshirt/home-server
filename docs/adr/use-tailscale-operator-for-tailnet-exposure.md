@@ -38,17 +38,16 @@ This isn't a security regression versus HTTPS: Tailscale's WireGuard tunnel alre
 and authenticates the whole device-to-device connection, independent of the application-layer
 protocol riding on top of it.
 
-`argocd-server` is the first service exposed this way - a real pilot (admin-facing, used from
-devices away from the LAN), not a throwaway test. Its Service is Pulumi-installed from
-upstream's `install.yaml` (`provisioning/pulumi/src/argocd.ts`), not an addon under
-`applications/`, so the annotation is applied the same way that file already patches
-`argocd-server`'s Deployment for the rollouts extension and Dex trust: a plain
-`sudo k0s kubectl patch service ... --type merge` via `runCommand`, not a typed
-`k8s.core.v1.ServicePatch` - the typed resource does a live GET during `pulumi preview`
-regardless of `dependsOn`, which fails on a from-scratch cluster before `argocd-server`
-exists (same reasoning as the existing Deployment patches). Addon Services under
-`applications/` instead get the annotation via a kustomize `patches:` block, since those are
-plain manifests with no such preview-time ordering problem.
+`argocd-server` is the exception. It uses a Tailscale `Ingress`
+(`bootstrap/argocd/ingress.yaml`, applied by Pulumi) at `https://argocd.<tailnet>.ts.net`:
+
+- ArgoCD marks its SSO cookies `Secure` when its main `url` is HTTPS. Browsers do not store
+  `Secure` cookies from an HTTP site, so SSO fails over plain HTTP.
+- `additionalUrls` in `argocd-cm` and the `argocd` redirect URIs in Dex must contain the HTTPS
+  address.
+
+Use an `Ingress` for each service that uses SSO. Addon Services under `applications/` that do not
+need HTTPS get the `expose` annotation through a kustomize `patches:` block.
 
 OAuth client credentials flow through the 1Password operator
 (`applications/tailscale-operator/base/onepassword-items.yaml`), same as every other addon
@@ -59,25 +58,19 @@ secret - see [use-1password-operator-for-secrets.md](use-1password-operator-for-
 - **Full migration**: retire `homelab.arpa`/self-signed CA/`coredns-lan`, expose every addon
   only via the Tailscale operator: rejected - any device that can't or won't run the
   Tailscale client (smart TVs, IoT, guests on the home wifi) would lose access entirely.
-- **Ingress-per-service via `ingressClassName: tailscale`** instead of the `expose`
-  annotation: rejected for this pilot - it provisions a second dedicated proxy/device per
-  service (on top of the one the operator itself already runs), for the sole benefit of a
-  real HTTPS cert instead of plain HTTP. Not worth the extra device/DNS-name footprint when
-  the WireGuard tunnel already covers transport security. Revisit per-service if a cert ever
-  turns out to matter (e.g. a client that hard-requires HTTPS).
+- **`Ingress` for every service** instead of the `expose` annotation: rejected - the WireGuard
+  tunnel already covers transport security, so most services do not need a certificate.
 
 ## Consequences
 
 - Two independent exposure paths per opted-in service: `*.homelab.arpa` over HTTPS (LAN,
-  self-signed CA) and `*.ts.net` over plain HTTP (tailnet-only, WireGuard-encrypted
-  transport instead of application-layer TLS). No conflict - different listeners, different
-  layers. Users need to know to type `http://`, not `https://`, for the `.ts.net` path -
-  worth a one-line callout wherever a `.ts.net` hostname is first shared.
+  self-signed CA) and `*.ts.net` (tailnet-only; plain HTTP with `expose`, HTTPS with
+  `Ingress`). No conflict - different listeners, different layers. Users must type `http://` for services that use `expose`.
 - Tailnet devices still need to trust the self-signed CA for any service that *hasn't* opted
   in to tailnet exposure - this doesn't remove that step repo-wide, only for services it's
   applied to.
 - Requires one-time manual setup in the Tailscale admin console (OAuth client, ACL tag
   ownership, enabling HTTPS Certificates) - documented in `docs/provisioning.md`, same
   category of manual step as the existing Split-DNS/route-approval steps.
-- Future improvement: expand the `tailscale.com/expose` annotation to more services now that
-  the `argocd-server` pilot is verified working end-to-end.
+- The ArgoCD hostname is public in certificate transparency logs. The service is not.
+- ArgoCD SSO still needs `dex.homelab.arpa`, so each tailnet device needs Split DNS and CA trust.

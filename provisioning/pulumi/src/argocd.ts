@@ -139,16 +139,6 @@ export class ArgoCd extends pulumi.ComponentResource {
       ].join("\n"),
       { dependsOn: installed, parent: this },
     );
-
-    // Same plain-kubectl-patch reasoning as argocd-server-rollouts-extension above, applied to
-    // the Service instead of the Deployment - a ServicePatch resource would hit the same
-    // live-GET-during-preview failure on a from-scratch cluster.
-    this.k8sProvider.runCommand(
-      "argocd-server-tailscale-expose",
-      "sudo k0s kubectl patch service argocd-server -n argocd --type merge -p " +
-        `'{"metadata":{"annotations":{"tailscale.com/expose":"true","tailscale.com/hostname":"argocd"}}}'`,
-      { dependsOn: installed, parent: this },
-    );
   }
 
   private applyRootApp(dependsOn: pulumi.Resource | pulumi.Resource[]): pulumi.Resource {
@@ -188,6 +178,12 @@ export class ArgoCd extends pulumi.ComponentResource {
       { provider: this.k8sProvider.provider, dependsOn, parent: this },
     );
 
+    new k8s.yaml.ConfigGroup(
+      "argocd-tailnet-ingress",
+      { yaml: fs.readFileSync(path.join(REPO_ROOT, "bootstrap/argocd/ingress.yaml"), "utf8") },
+      { provider: this.k8sProvider.provider, dependsOn, parent: this },
+    );
+
     this.registerOutputs({});
 
     return rootApp;
@@ -211,6 +207,7 @@ export class ArgoCd extends pulumi.ComponentResource {
   private configureDexIntegrationInternal(dependsOn: pulumi.Resource | pulumi.Resource[]): pulumi.Resource {
     const version = new pulumi.Config("argocd").require("version");
     const domain = new pulumi.Config("homelab").require("domain");
+    const tailnetDomain = new pulumi.Config("homelab").require("tailnetDomain");
     const nodeLanIp = new pulumi.Config("raspberrypi").require("nodeLanIp");
 
     // 240 x 5s = 20min ceiling - confirmed live that 60x5s (5min) isn't enough on a genuinely
@@ -261,6 +258,7 @@ export class ArgoCd extends pulumi.ComponentResource {
         metadata: { name: "argocd-cm", namespace: "argocd" },
         data: {
           url: `https://argo.${domain}`,
+          additionalUrls: `- https://argocd.${tailnetDomain}`,
           "oidc.config": [
             "name: Dex",
             `issuer: https://dex.${domain}`,
