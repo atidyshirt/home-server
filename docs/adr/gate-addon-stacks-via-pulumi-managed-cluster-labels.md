@@ -58,6 +58,5 @@ explicit per-project list, not the cluster generator, so there's nothing to gate
   its own `addon-*-appset.yaml`, not touching Pulumi at all. Adding a new *independently*
   toggleable addon means adding both a new key to `AddonToggles` in `gitopsBridge.ts` and to
   `homelab:addonToggles` in `Pulumi.homelab.yaml`.
-- `monitoring` is set to `false` in `Pulumi.homelab.yaml` to match the cluster's actual current
-  state (still disabled from `c6dc1fd`) — this change doesn't re-enable it, flipping that back
-  on is a deliberate follow-up.
+- `monitoring` is on. [A smaller stack](run-a-small-victoriametrics-stack.md) replaced the one
+  that was disabled for resource pressure.
