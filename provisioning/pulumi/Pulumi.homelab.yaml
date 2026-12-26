@@ -18,7 +18,6 @@ config:
     golfapp: true
     graphify-ui: true
     golfapp-preview: true
-    n8n: true
     blocky: true
     tailscale-operator: true
     claude-access: true
