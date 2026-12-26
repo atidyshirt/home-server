@@ -16,7 +16,6 @@ config:
     coredns-lan: true
     monitoring: true
     golfapp: true
-    graphify-ui: true
     golfapp-preview: true
     blocky: true
     tailscale-operator: true
