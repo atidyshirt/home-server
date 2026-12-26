@@ -9,6 +9,12 @@ updateStrategy:
 
 hostNetwork: true
 
+resources:
+  requests:
+    memory: 96Mi
+  limits:
+    memory: 512Mi
+
 service:
   spec:
     type: ClusterIP

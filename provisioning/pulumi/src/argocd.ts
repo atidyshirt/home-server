@@ -101,6 +101,8 @@ export class ArgoCd extends pulumi.ComponentResource {
       { provider: this.k8sProvider.provider, dependsOn: installed, parent: this },
     );
 
+    this.setResources(installed);
+
     // A plain kubectl strategic-merge patch, not k8s.apps.v1.DeploymentPatch - confirmed live,
     // that resource type does a live GET of the target during `pulumi preview` regardless of
     // `dependsOn` (same issue as Secret.get(), see configureDexIntegrationInternal's comment),
@@ -138,6 +140,27 @@ export class ArgoCd extends pulumi.ComponentResource {
         "PATCH",
       ].join("\n"),
       { dependsOn: installed, parent: this },
+    );
+  }
+
+  private setResources(dependsOn: pulumi.Resource): void {
+    const memory: Record<string, [request: string, limit: string]> = {
+      "statefulset/argocd-application-controller": ["768Mi", "1536Mi"],
+      "deployment/argocd-repo-server": ["128Mi", "1Gi"],
+      "deployment/argocd-server": ["64Mi", "256Mi"],
+      "deployment/argocd-applicationset-controller": ["64Mi", "256Mi"],
+      "deployment/argocd-redis": ["32Mi", "128Mi"],
+    };
+    this.k8sProvider.runCommand(
+      "argocd-memory",
+      [
+        "set -e",
+        ...Object.entries(memory).map(
+          ([workload, [request, limit]]) =>
+            `sudo k0s kubectl set resources ${workload} -n argocd --requests=memory=${request} --limits=memory=${limit}`,
+        ),
+      ].join("\n"),
+      { dependsOn, parent: this },
     );
   }
 

@@ -10,6 +10,23 @@ helmCharts:
     valuesInline:
       crds:
         enabled: true
+      resources:
+        requests:
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+      cainjector:
+        resources:
+          requests:
+            memory: 128Mi
+          limits:
+            memory: 384Mi
+      webhook:
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 128Mi
 
 resources:
   - issuers.yaml
