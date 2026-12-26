@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: argocd-tailnet
+  namespace: argocd
+  annotations:
+    tailscale.com/http-redirect: "true"
+    # The Tailscale operator deploys after this resource on a new cluster, so a wait would block the bootstrap.
+    pulumi.com/skipAwait: "true"
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: argocd-server
+      port:
+        number: 80
+  tls:
+    - hosts: [argocd]

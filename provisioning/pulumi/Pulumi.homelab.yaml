@@ -10,6 +10,7 @@ config:
   argocd:gitRepoUrl: https://github.com/atidyshirt/home-server.git
   argocd:gitRevision: main
   homelab:domain: homelab.arpa
+  homelab:tailnetDomain: tail011af4.ts.net
   homelab:addonToggles:
     platform: true
     coredns-lan: true

@@ -17,6 +17,8 @@ config:
       secret: PLACEHOLDER_ARGOCD_CLIENT_SECRET
       redirectURIs:
         - https://argo.PLACEHOLDER_DOMAIN/auth/callback
+        # Keep in sync with homelab:tailnetDomain in Pulumi.homelab.yaml.
+        - https://argocd.tail011af4.ts.net/auth/callback
         - argocd://auth/callback
     - id: golfapp
       name: GolfApp
