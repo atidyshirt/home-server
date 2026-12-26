@@ -72,5 +72,9 @@ secret - see [use-1password-operator-for-secrets.md](use-1password-operator-for-
 - Requires one-time manual setup in the Tailscale admin console (OAuth client, ACL tag
   ownership, enabling HTTPS Certificates) - documented in `docs/provisioning.md`, same
   category of manual step as the existing Split-DNS/route-approval steps.
+- The pod network MTU is 1200, but a Tailscale proxy sends packets of up to 1360 bytes. Each full
+  packet splits, and large downloads become very slow. The `low-mtu` `ProxyClass` prevents this. It
+  also stops IPv6 to the proxy. Add the `tailscale.com/proxy-class: low-mtu` label to each new
+  exposed resource.
 - The ArgoCD hostname is public in certificate transparency logs. The service is not.
 - ArgoCD SSO still needs `dex.homelab.arpa`, so each tailnet device needs Split DNS and CA trust.

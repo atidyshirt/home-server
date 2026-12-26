@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: argocd-tailnet
   namespace: argocd
+  labels:
+    tailscale.com/proxy-class: low-mtu
   annotations:
     tailscale.com/http-redirect: "true"
     # The Tailscale operator deploys after this resource on a new cluster, so a wait would block the bootstrap.

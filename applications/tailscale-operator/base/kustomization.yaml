@@ -11,3 +11,4 @@ helmCharts:
 
 resources:
   - onepassword-items.yaml
+  - proxyclass.yaml
