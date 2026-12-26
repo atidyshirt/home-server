@@ -79,6 +79,17 @@ Router/network/IdP-dashboard specific — can't be automated from here.
   ```bash
   ssh -t clusteradmin@home-server.local "sudo k0s kubectl exec -it -n claude-code deploy/claude-code -- claude-setup"
   ```
+- **1Password vault for Claude** (see [docs/adr/give-claude-one-1password-vault.md](adr/give-claude-one-1password-vault.md)): do these steps on a computer where `op` is signed in to your account. The token does not appear on the screen.
+  ```bash
+  op vault create claude
+  op item create --vault homelab --category "API Credential" --title claude-1password-token \
+    "credential=$(op service-account create claude-code-pi --vault claude:read_items --expires-in 90d --raw)"
+  ```
+  Before the token expires, create a new service account and replace the token. The pod reads the new token without a restart. Then revoke the old service account on 1Password.com.
+  ```bash
+  op item edit claude-1password-token --vault homelab \
+    "credential=$(op service-account create "claude-code-pi-$(date +%F)" --vault claude:read_items --expires-in 90d --raw)"
+  ```
 - **Blocky on your home wifi**: no router/DHCP change needed — the router's existing `homelab.arpa` conditional-forward rule keeps working unchanged. To get ad-blocking on a device, manually set that device's DNS server to `192.168.1.146` (the Pi's existing LAN IP); it'll resolve `homelab.arpa`, block ad/tracker domains, and forward everything else upstream. Leave it on the router/ISP default DNS to opt out.
 
 ## Adding a transient laptop worker node

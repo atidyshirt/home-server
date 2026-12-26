@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: claude-code
+  annotations:
+    operator.1password.io/auto-restart: 'false'
 spec:
   replicas: 1
   strategy:
@@ -30,6 +32,19 @@ spec:
           volumeMounts:
             - name: home
               mountPath: /home/node
+        - name: op-cli
+          image: 1password/op:2.44.0
+          command: [cp, /usr/local/bin/op, /opt/1password/op]
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: op-cli
+              mountPath: /opt/1password
       containers:
         - name: claude-code
           image: node:24-bookworm
@@ -62,6 +77,14 @@ spec:
               mountPath: /home/node
             - name: scripts
               mountPath: /opt/claude-code
+            - name: managed-claude
+              mountPath: /etc/claude-code
+            - name: op-cli
+              mountPath: /opt/1password
+              readOnly: true
+            - name: op-token
+              mountPath: /run/secrets/1password
+              readOnly: true
       volumes:
         - name: home
           hostPath:
@@ -71,3 +94,12 @@ spec:
           configMap:
             name: claude-code-scripts
             defaultMode: 0555
+        - name: managed-claude
+          configMap:
+            name: claude-code-managed
+        - name: op-cli
+          emptyDir: {}
+        - name: op-token
+          secret:
+            secretName: claude-1password-token
+            optional: true
