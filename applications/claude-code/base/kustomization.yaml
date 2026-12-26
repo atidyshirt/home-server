@@ -5,6 +5,7 @@ resources:
   - service-account.yaml
   - rbac.yaml
   - network-policy.yaml
+  - onepassword-items.yaml
   - deployment.yaml
 
 configMapGenerator:
@@ -12,3 +13,7 @@ configMapGenerator:
     files:
       - claude-start=scripts/start.sh
       - claude-setup=scripts/setup.sh
+      - op=scripts/op.sh
+  - name: claude-code-managed
+    files:
+      - CLAUDE.md=managed-claude.md

@@ -26,3 +26,4 @@ Format: [Michael Nygard's ADR template](https://github.com/architecture-decision
 - [Expose the API server to Claude cloud sessions via Tailscale Funnel](expose-api-server-to-claude-via-funnel.md)
 - [Give Claude cluster access over the tailnet](give-claude-cluster-access-over-the-tailnet.md)
 - [Run Claude Code on the Pi](run-claude-code-on-the-pi.md)
+- [Give Claude one 1Password vault](give-claude-one-1password-vault.md)
