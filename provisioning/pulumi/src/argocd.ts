@@ -152,7 +152,7 @@ export class ArgoCd extends pulumi.ComponentResource {
 
   private setResources(dependsOn: pulumi.Resource): void {
     const memory: Record<string, [request: string, limit: string]> = {
-      "statefulset/argocd-application-controller": ["768Mi", "1536Mi"],
+      "statefulset/argocd-application-controller": ["1Gi", "2Gi"],
       "deployment/argocd-repo-server": ["128Mi", "1Gi"],
       "deployment/argocd-server": ["64Mi", "256Mi"],
       "deployment/argocd-applicationset-controller": ["64Mi", "256Mi"],
