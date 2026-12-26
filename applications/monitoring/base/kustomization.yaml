@@ -9,6 +9,7 @@ resources:
   - kube-state-metrics.yaml
   - node-exporter.yaml
   - network-policy.yaml
+  - ingress.yaml
 
 configMapGenerator:
   - name: victoria-metrics-scrape

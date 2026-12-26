@@ -23,15 +23,14 @@ It was disabled, so the cluster had no metric history.
 - The scrape interval is 60 seconds.
 - Container CPU and memory come from the kubelet `/metrics/resource` endpoint. It is much
   smaller than the cAdvisor endpoint.
-- VictoriaMetrics has no login, so it has no `HTTPRoute`. A `NetworkPolicy` blocks traffic from
-  other namespaces.
+- VictoriaMetrics has no login, so it has no `HTTPRoute`. A Tailscale `Ingress` makes the dashboard
+  available on the tailnet only. It exposes only the read paths, because other paths can write and
+  delete data.
+- A `NetworkPolicy` blocks traffic from other namespaces, except the Tailscale proxy.
 - No release or deployment can depend on this stack, because it is optional.
 
-To open the dashboard, run this command, then go to <http://localhost:8428/vmui/#/dashboards>:
-
-```bash
-kubectl -n monitoring port-forward svc/victoria-metrics 8428
-```
+The dashboard address is `https://metrics.<tailnet>.ts.net/vmui/#/dashboards`. Each device on the
+tailnet can read the metrics without a login. The root address returns a 404 error.
 
 ## Alternatives Considered
 
