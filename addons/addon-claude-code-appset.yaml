@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: addon-claude-code
+  namespace: argocd
+spec:
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            claude-access.stack.enabled: "true"
+  template:
+    metadata:
+      name: claude-code
+    spec:
+      project: platform
+      info:
+        - name: Documentation
+          value: https://github.com/atidyshirt/home-server/blob/main/docs/adr/run-claude-code-on-the-pi.md
+      source:
+        repoURL: '{{metadata.annotations.addons_repo_url}}'
+        targetRevision: '{{metadata.annotations.addons_repo_revision}}'
+        path: applications/claude-code/base
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: claude-code
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
