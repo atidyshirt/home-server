@@ -1,0 +1,31 @@
+global:
+  scrape_interval: 60s
+
+scrape_configs:
+  - job_name: node-exporter
+    static_configs:
+      - targets: [node-exporter:9100]
+        labels:
+          instance: home-server
+
+  - job_name: kube-state-metrics
+    honor_labels: true
+    static_configs:
+      - targets: [kube-state-metrics:8080]
+
+  - job_name: kubelet
+    scheme: https
+    metrics_path: /metrics/resource
+    honor_timestamps: false
+    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tls_config:
+      insecure_skip_verify: true
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      # The laptop worker is often off, so its target would be down most of the time.
+      - source_labels: [__meta_kubernetes_node_label_node_role_homelab_tier]
+        regex: transient
+        action: drop
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: instance

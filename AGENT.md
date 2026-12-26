@@ -89,10 +89,10 @@ templated directly by Pulumi (it's the one file Pulumi applies, not ArgoCD-gener
 **Toggling an addon off (monitoring pattern)**
 
 `addon-monitoring-appset.yaml`'s cluster generator is gated on a label
-(`monitoring.stack.enabled: "true"`) on the same `in-cluster` Secret, sourced from
-`monitoring:enabled` Pulumi config — dropping it to zero generated `Application`s lets ArgoCD's
+(`monitoring.stack.enabled: "true"`) on the same `in-cluster` Secret, sourced from the
+`homelab:addonToggles` Pulumi config — dropping it to zero generated `Application`s lets ArgoCD's
 finalizer cascade-delete the addon's resources without touching `applications/monitoring/base`.
-Toggle: `pulumi config set monitoring:enabled true` (or `false`) then `pulumi up`.
+Toggle: `pulumi config set --path homelab:addonToggles.monitoring true` (or `false`) then `pulumi up`.
 
 **AppProjects**
 
