@@ -21,7 +21,7 @@ flowchart TD
     end
 
     subgraph Source["Source repos"]
-        SourceRepo["e.g. golfapp<br/>Dockerfile + CI trigger"]
+        SourceRepo["e.g. golfapp<br/>Dockerfile + build workflow"]
     end
 
     Pulumi -->|installs, registers| Secret
@@ -67,8 +67,8 @@ ArgoCD syncs these directly; nothing here is built, only applied.
 
 ## Source repos
 
-Own the Dockerfile and a thin CI trigger — no build logic (see
-[continous_delivery.md](continous_delivery.md) for what happens after the trigger fires).
+Own the Dockerfile and the workflow that builds the image and commits its tag (see
+[continous_delivery.md](continous_delivery.md)).
 Scaffolded from [homelab-app-template](https://github.com/atidyshirt/homelab-app-template).
 Deliberately a separate repo from its deployment repo, so the pipeline's own commits never
 collide with app commits.

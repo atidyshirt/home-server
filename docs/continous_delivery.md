@@ -1,64 +1,35 @@
 # Continuous delivery
 
-One shared pipeline, reused by every project: a push triggers a build, the built image gets
-pushed to GHCR, and a commit back into the deploy repo hands off to ArgoCD + Argo Rollouts.
+Every project uses the same path: a GitHub-hosted job builds the image and commits its tag to the
+deploy repo. ArgoCD and Argo Rollouts do the rest.
 
 ```mermaid
 flowchart LR
-    Push["git push<br/>(source repo)"] --> Runner["ARC runner<br/>(repo-scoped)"]
-    Runner -->|"curl, no build logic"| Webhook["Argo Events<br/>EventSource (webhook)"]
-    Webhook --> Bus["EventBus<br/>(JetStream)"]
-    Bus --> Sensor["Sensor"]
-    Sensor -->|submits| Workflow["Argo Workflow<br/>(build-and-deploy)"]
-
-    subgraph Workflow steps
-        Prepare["prepare<br/>clone + compute image name"] --> Build["build-and-push<br/>(kaniko -> GHCR)"]
-        Build --> Bump["bump-deploy-repo<br/>kustomize edit set image<br/>+ git commit/push"]
-    end
-
-    Workflow --> Prepare
-    Bump -->|commit| DeployRepo["deploy repo"]
+    Push["git push<br/>(source repo)"] --> Build["GitHub-hosted job<br/>build + push to GHCR"]
+    Build -->|"kustomize edit set image<br/>+ git commit/push"| DeployRepo["deploy repo"]
     DeployRepo -->|sync| ArgoCD["ArgoCD"]
-    ArgoCD --> Rollout["Argo Rollouts<br/>canary, paused"]
-    Rollout -->|"kubectl argo rollouts promote"| Live["100%"]
+    ArgoCD --> Rollout["Argo Rollouts"]
 ```
 
-## Trigger
+No part of the pipeline connects from GitHub to the home network. ArgoCD reads the deploy repo
+from inside the cluster (see [the ADR](adr/deploy-from-github-hosted-jobs.md)).
 
-A self-hosted ARC runner, registered against that one repo only (no account-wide option on a
-personal GitHub account — see [the ADR](adr/scope-arc-runners-per-repo.md)). Its only job is a
-`curl` to an internal, ClusterIP-only webhook — it never builds anything itself, so a compromised
-or misbehaving runner can't do much (see [the ADR](adr/use-arc-as-trigger-bridge-only.md)).
+## Build and tag commit
 
-## Argo Events
+The workflow in the source repo has one job:
 
-Webhook `EventSource` → `EventBus` (single-replica JetStream, matching the single-node cluster —
-[the ADR](adr/run-single-replica-eventbus-jetstream.md)) → `Sensor`, which submits a `Workflow`
-from the shared `build-and-deploy` `WorkflowTemplate`, passing through `repo`/`sha`/`deploy_repo`
-plus `app`/`context`/`dockerfile`/`deploy_path` (for monorepos with more than one image — see
-`applications/argo-events/base/pipeline/sensor.yaml`).
+1. Build the arm64 image on `ubuntu-24.04-arm` and push it to `ghcr.io/<org>/<image>:<sha>`
+   (see [the ADR](adr/use-ghcr-for-container-registry.md)).
+2. Run `kustomize edit set image` in the deploy repo, then commit and push with the `gitops-bot`
+   token (see [the ADR](adr/commit-image-tags-back-to-git.md)).
 
-## Argo Workflows
+## ArgoCD and Argo Rollouts
 
-`build-and-deploy` (`applications/argo-workflows/base/workflowtemplates/`), three steps sharing a
-per-run PVC:
+ArgoCD syncs the new commit. The `Rollout` in the deploy repo sets the release strategy. The
+default is a canary that pauses until a person runs `kubectl argo rollouts promote` (see
+[the ADR](adr/use-canary-with-manual-pause-for-rollouts.md)). The paused canary has its own
+hostname, `<app>-canary.homelab.arpa`.
 
-1. **prepare** — clone `{{repo}}@{{sha}}`, compute the destination image name, write kaniko's
-   GHCR auth.
-2. **build-and-push** — kaniko builds and pushes to `ghcr.io/<org>/<image>:<sha>` (GHCR, not
-   Docker Hub — see [the ADR](adr/use-ghcr-for-container-registry.md)).
-3. **bump-deploy-repo** — `kustomize edit set image` in the deploy repo's `deploy/` path, commit
-   and push with a `gitops-bot` credential (see
-   [the ADR](adr/commit-image-tags-back-to-git.md)).
-
-## ArgoCD → Argo Rollouts
-
-The deploy repo's `ApplicationSet` picks up the new commit and syncs normally. The `Rollout`
-shifts a slice of traffic to the new version and **pauses** — no automated analysis step, a
-human runs `kubectl argo rollouts promote` (see
-[the ADR](adr/use-canary-with-manual-pause-for-rollouts.md)). The paused canary is reachable on
-its own preview hostname (`<app>-canary.homelab.arpa`) before you promote it.
-
-## Onboarding a project onto this pipeline
+## Onboarding
 
 [docs/workflows/adding_a_new_project.md](workflows/adding_a_new_project.md).
