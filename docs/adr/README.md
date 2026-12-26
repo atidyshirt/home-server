@@ -28,3 +28,4 @@ Format: [Michael Nygard's ADR template](https://github.com/architecture-decision
 - [Run Claude Code on the Pi](run-claude-code-on-the-pi.md)
 - [Give Claude the homelab 1Password vault](give-claude-the-homelab-vault.md)
 - [Deploy from GitHub-hosted jobs, not an in-cluster pipeline](deploy-from-github-hosted-jobs.md)
+- [Run a small VictoriaMetrics stack for monitoring](run-a-small-victoriametrics-stack.md)

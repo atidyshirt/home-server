@@ -79,11 +79,17 @@ export class ArgoCd extends pulumi.ComponentResource {
       { provider: this.k8sProvider.provider, dependsOn: installed, parent: this },
     );
 
-    new k8s.core.v1.ConfigMapPatch(
+    const params = new k8s.core.v1.ConfigMapPatch(
       "argocd-cmd-params-cm-insecure",
       {
         metadata: { name: "argocd-cmd-params-cm", namespace: "argocd" },
-        data: { "server.insecure": "true" },
+        data: {
+          "server.insecure": "true",
+          "controller.operation.processors": "2",
+          "controller.status.processors": "5",
+          "controller.kubectl.parallelism.limit": "4",
+          "reposerver.parallelism.limit": "1",
+        },
       },
       { provider: this.k8sProvider.provider, dependsOn: installed, parent: this },
     );
@@ -101,7 +107,8 @@ export class ArgoCd extends pulumi.ComponentResource {
       { provider: this.k8sProvider.provider, dependsOn: installed, parent: this },
     );
 
-    this.setResources(installed);
+    // ArgoCD reads argocd-cmd-params-cm only at start, and this change restarts its pods.
+    this.setResources(params);
 
     // A plain kubectl strategic-merge patch, not k8s.apps.v1.DeploymentPatch - confirmed live,
     // that resource type does a live GET of the target during `pulumi preview` regardless of
@@ -145,7 +152,7 @@ export class ArgoCd extends pulumi.ComponentResource {
 
   private setResources(dependsOn: pulumi.Resource): void {
     const memory: Record<string, [request: string, limit: string]> = {
-      "statefulset/argocd-application-controller": ["768Mi", "1536Mi"],
+      "statefulset/argocd-application-controller": ["1Gi", "2Gi"],
       "deployment/argocd-repo-server": ["128Mi", "1Gi"],
       "deployment/argocd-server": ["64Mi", "256Mi"],
       "deployment/argocd-applicationset-controller": ["64Mi", "256Mi"],

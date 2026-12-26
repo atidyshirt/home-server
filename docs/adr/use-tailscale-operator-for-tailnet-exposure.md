@@ -46,6 +46,9 @@ protocol riding on top of it.
 - `additionalUrls` in `argocd-cm` and the `argocd` redirect URIs in Dex must contain the HTTPS
   address.
 
+VictoriaMetrics also uses an `Ingress` (`applications/monitoring/base/ingress.yaml`), because an
+`Ingress` can expose only some paths.
+
 Use an `Ingress` for each service that uses SSO. Addon Services under `applications/` that do not
 need HTTPS get the `expose` annotation through a kustomize `patches:` block.
 
