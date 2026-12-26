@@ -57,7 +57,7 @@ Router/network/IdP-dashboard specific — can't be automated from here.
   ```bash
   ssh clusteradmin@home-server.local "sudo k0s kubectl get secret homelab-ca-secret -n cert-manager -o jsonpath='{.data.ca\.crt}'" | base64 -d > homelab-ca.crt
   ```
-- **Auth0 setup** (see [AGENT.md](../AGENT.md#sso--oidc)): create an Auth0 Application, add `https://dex.homelab.arpa/callback` to its Allowed Callback URLs, create `homelab:admin`/`homelab:user` Roles and assign them to users, and attach a Post-Login Action to the Login flow that adds them as a `https://homelab.arpa/roles` custom claim:
+- **Auth0 setup** (see [AGENT.md](../AGENT.md#sso--oidc)): create an Auth0 Application, add `https://dex.<tailnet>.ts.net/callback` to its Allowed Callback URLs, create `homelab:admin`/`homelab:user` Roles and assign them to users, and attach a Post-Login Action to the Login flow that adds them as a `https://homelab.arpa/roles` custom claim:
   ```js
   exports.onExecutePostLogin = async (event, api) => {
     const namespace = 'https://homelab.arpa';

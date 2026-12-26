@@ -41,6 +41,7 @@ export class GitopsBridge extends pulumi.ComponentResource {
     const gitRevision = argocdConfig.require("gitRevision");
     const homelabConfig = new pulumi.Config("homelab");
     const domain = homelabConfig.require("domain");
+    const tailnetDomain = homelabConfig.require("tailnetDomain");
     const addonToggles = homelabConfig.requireObject<AddonToggles>("addonToggles");
     const raspberrypiConfig = new pulumi.Config("raspberrypi");
     const nodeLanIp = raspberrypiConfig.require("nodeLanIp");
@@ -61,6 +62,7 @@ export class GitopsBridge extends pulumi.ComponentResource {
             addons_repo_url: gitRepoUrl,
             addons_repo_revision: gitRevision,
             addons_domain: domain,
+            addons_tailnet_domain: tailnetDomain,
             addons_node_ip: nodeLanIp,
             addons_node_ip_v6: nodeLanIpV6,
           },

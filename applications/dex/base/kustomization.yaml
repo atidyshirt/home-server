@@ -10,6 +10,7 @@ helmCharts:
     valuesFile: values.yaml
 
 resources:
+  - ingress.yaml
   - onepassword-items.yaml
 
 patches:
@@ -38,6 +39,10 @@ patches:
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.annotations['addons_domain']
+              - name: TAILNET_DOMAIN
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.annotations['addons_tailnet_domain']
               - name: AUTH0_DOMAIN
                 valueFrom:
                   secretKeyRef:
@@ -68,6 +73,7 @@ patches:
               - -c
               - |
                 sed -e "s/PLACEHOLDER_DOMAIN/$DOMAIN/g" \
+                    -e "s/PLACEHOLDER_TAILNET_DOMAIN/$TAILNET_DOMAIN/g" \
                     -e "s/PLACEHOLDER_AUTH0_DOMAIN/$AUTH0_DOMAIN/g" \
                     -e "s/PLACEHOLDER_AUTH0_CLIENT_ID/$AUTH0_CLIENT_ID/g" \
                     -e "s/PLACEHOLDER_AUTH0_CLIENT_SECRET/$AUTH0_CLIENT_SECRET/g" \

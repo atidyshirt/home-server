@@ -10,6 +10,9 @@ const REPO_ROOT = path.join(__dirname, "..", "..", "..");
 const ROLLOUTS_EXTENSION_VERSION = "v0.4.0";
 const ROLLOUTS_EXTENSION_INSTALLER_VERSION = "v1.0.1";
 
+// Keep in sync with applications/tailscale-operator/base/dex-service.yaml.
+const DEX_TAILNET_CLUSTER_IP = "10.96.0.50";
+
 export interface ArgoCdInitOptions {
   dependsOn: pulumi.Resource | pulumi.Resource[];
 }
@@ -231,7 +234,6 @@ export class ArgoCd extends pulumi.ComponentResource {
     const version = new pulumi.Config("argocd").require("version");
     const domain = new pulumi.Config("homelab").require("domain");
     const tailnetDomain = new pulumi.Config("homelab").require("tailnetDomain");
-    const nodeLanIp = new pulumi.Config("raspberrypi").require("nodeLanIp");
 
     // 240 x 5s = 20min ceiling - confirmed live that 60x5s (5min) isn't enough on a genuinely
     // cold from-scratch bootstrap, where ArgoCD is syncing a dozen-plus addons at once and the
@@ -280,11 +282,11 @@ export class ArgoCd extends pulumi.ComponentResource {
       {
         metadata: { name: "argocd-cm", namespace: "argocd" },
         data: {
-          url: `https://argo.${domain}`,
-          additionalUrls: `- https://argocd.${tailnetDomain}`,
+          url: `https://argocd.${tailnetDomain}`,
+          additionalUrls: `- https://argo.${domain}`,
           "oidc.config": [
             "name: Dex",
-            `issuer: https://dex.${domain}`,
+            `issuer: https://dex.${tailnetDomain}`,
             "clientID: argocd",
             "clientSecret: $oidc-dex:password",
             "requestedScopes:",
@@ -324,8 +326,9 @@ export class ArgoCd extends pulumi.ComponentResource {
         "  template:",
         "    spec:",
         "      hostAliases:",
-        `        - ip: ${nodeLanIp}`,
-        `          hostnames: ["dex.${domain}"]`,
+        "        - $patch: replace",
+        `        - ip: ${DEX_TAILNET_CLUSTER_IP}`,
+        `          hostnames: ["dex.${tailnetDomain}"]`,
         "      volumes:",
         "        - name: homelab-ca",
         "          secret:",

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: dex-tailnet
+  namespace: tailscale
+spec:
+  # Keep in sync with DEX_TAILNET_CLUSTER_IP in argocd.ts.
+  clusterIP: 10.96.0.50
+  selector:
+    tailscale.com/parent-resource: dex
+    tailscale.com/parent-resource-ns: dex
+    tailscale.com/parent-resource-type: ingress
+  ports:
+    - name: https
+      port: 443
+      targetPort: 443

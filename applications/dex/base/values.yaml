@@ -1,5 +1,6 @@
 podAnnotations:
   addons_domain: placeholder-domain
+  addons_tailnet_domain: placeholder-tailnet-domain
 
 resources:
   requests:
@@ -8,7 +9,7 @@ resources:
     memory: 128Mi
 
 config:
-  issuer: https://dex.PLACEHOLDER_DOMAIN
+  issuer: https://dex.PLACEHOLDER_TAILNET_DOMAIN
   storage:
     type: kubernetes
     config:
@@ -23,16 +24,14 @@ config:
       secret: PLACEHOLDER_ARGOCD_CLIENT_SECRET
       redirectURIs:
         - https://argo.PLACEHOLDER_DOMAIN/auth/callback
-        # Keep in sync with homelab:tailnetDomain in Pulumi.homelab.yaml.
-        - https://argocd.tail011af4.ts.net/auth/callback
+        - https://argocd.PLACEHOLDER_TAILNET_DOMAIN/auth/callback
         - argocd://auth/callback
     - id: golfapp
       name: GolfApp
       secret: PLACEHOLDER_GOLFAPP_CLIENT_SECRET
       redirectURIs:
-        - https://golf.PLACEHOLDER_DOMAIN/api/auth/dex/callback
-        - https://golf.komodo-arctic.ts.net/api/auth/dex/callback
-        - https://golf-preview.PLACEHOLDER_DOMAIN/api/auth/dex/callback
+        - https://golf.PLACEHOLDER_TAILNET_DOMAIN/api/auth/dex/callback
+        - https://golf-preview.PLACEHOLDER_TAILNET_DOMAIN/api/auth/dex/callback
   connectors:
     - type: oidc
       id: auth0
@@ -41,7 +40,7 @@ config:
         issuer: https://PLACEHOLDER_AUTH0_DOMAIN/
         clientID: PLACEHOLDER_AUTH0_CLIENT_ID
         clientSecret: PLACEHOLDER_AUTH0_CLIENT_SECRET
-        redirectURI: https://dex.PLACEHOLDER_DOMAIN/callback
+        redirectURI: https://dex.PLACEHOLDER_TAILNET_DOMAIN/callback
         insecureSkipEmailVerified: true
         insecureEnableGroups: true
         scopes:
