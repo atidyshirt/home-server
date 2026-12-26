@@ -20,7 +20,8 @@ page that starts sessions was the first idea, but
 - The home directory is a `hostPath` on the Pi (`/var/lib/claude-code`). It keeps the login, the
   installed tools, and the work files when the pod, the app, or the cluster is replaced.
 - The pod uses its ServiceAccount: the `view` role and `claude-cluster-read`. It cannot read
-  Secrets or change the cluster.
+  Secrets or change the cluster. The `homelab` vault can bypass this limit, see
+  [give-claude-the-homelab-vault.md](give-claude-the-homelab-vault.md).
 - A `NetworkPolicy` permits DNS, the API server, and ports 80 and 443 on public addresses. It
   blocks the LAN, the tailnet, and other pods.
 - The memory limit is 1 GiB, and the server accepts two sessions.

@@ -4,7 +4,7 @@ set -euo pipefail
 TOKEN_FILE=/run/secrets/1password/credential
 
 if [[ ! -s "${TOKEN_FILE}" ]]; then
-  echo "No 1Password token. See docs/adr/give-claude-one-1password-vault.md." >&2
+  echo "No 1Password token. See docs/adr/give-claude-the-homelab-vault.md." >&2
   exit 1
 fi
 
