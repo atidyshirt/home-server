@@ -27,3 +27,4 @@ Format: [Michael Nygard's ADR template](https://github.com/architecture-decision
 - [Give Claude cluster access over the tailnet](give-claude-cluster-access-over-the-tailnet.md)
 - [Run Claude Code on the Pi](run-claude-code-on-the-pi.md)
 - [Give Claude the homelab 1Password vault](give-claude-the-homelab-vault.md)
+- [Deploy from GitHub-hosted jobs, not an in-cluster pipeline](deploy-from-github-hosted-jobs.md)

@@ -2,7 +2,7 @@
 
 Onboarding a project (its own repo, own build/deploy pipeline, own namespace) — `golfapp` is
 the worked example throughout. Four steps: an `AppProject` (Pulumi), project defaults (git), an
-appset (git), a runner (git).
+appset (git), the deploy settings (GitHub).
 
 Not the same as [pr-workflow.md](../pr-workflow.md)'s "Adding a new app" — that's for platform
 addons living in this repo. A project has its own source + deploy repos (from the templates
@@ -11,8 +11,7 @@ below) and its own CI pipeline.
 ## 0. Scaffold from the templates
 
 - [homelab-app-template](https://github.com/atidyshirt/homelab-app-template) → your new source
-  repo. Dockerfile + a thin CI trigger workflow (pushes a webhook event, doesn't build anything
-  itself).
+  repo. Dockerfile + the workflow that builds the image and commits its tag.
 - [homelab-deploy-template](https://github.com/atidyshirt/homelab-deploy-template) → your new
   deploy repo. `Rollout`/`Service`/`HTTPRoute` with canary + a preview hostname.
 
@@ -116,35 +115,19 @@ Push. From here it's pure GitOps — `root-app.yaml` already scans `addons/*-app
 > environment — and point each `ApplicationSet`'s `path` at the relevant overlay. One
 > `Application` per environment, still one commit per app from the build pipeline.
 
-## 4. Runner (git)
+## 4. Deploy settings (GitHub)
 
-ARC runner registration is repo-scoped on this (personal) GitHub account — no account-wide
-option, so the shared `home-server-runner-set` can't serve your project's jobs (see
-[the ADR](../adr/scope-arc-runners-per-repo.md)). Add one more source to
-`addons/addon-arc-runners-appset.yaml`:
+1. Give the `gitops-bot` token write access to `atidyshirt/<name>-platform`.
+2. In your source repo, open Settings → Secrets and variables → Actions, and add:
 
-```yaml
-        - repoURL: '{{metadata.annotations.addons_repo_url}}'
-          targetRevision: '{{metadata.annotations.addons_repo_revision}}'
-          path: applications/arc-runners/base
-          helm:
-            valuesObject:
-              gha-runner-scale-set:
-                githubConfigUrl: https://github.com/atidyshirt/<name>
-                runnerScaleSetName: <name>-runner-set
-```
-
-Push, then set repo variables on your new source repo (Settings → Secrets and variables →
-Actions → Variables) so its trigger workflow knows where to send its webhook:
-
-| Variable | Value |
-| --- | --- |
-| `RUNNER_SCALE_SET_NAME` | `<name>-runner-set` |
-| `BUILD_WEBHOOK_URL` | `http://build-trigger-eventsource-svc.argo-events.svc.cluster.local:12000/push` |
-| `DEPLOY_REPO` | `atidyshirt/<name>-platform` |
+| Type | Name | Value |
+| --- | --- | --- |
+| Variable | `DEPLOY_REPO` | `atidyshirt/<name>-platform` |
+| Secret | `GITOPS_TOKEN` | the `gitops-bot` token from 1Password |
+| Secret | `GHCR_PUSH_TOKEN` | the `ghcr-push` token from 1Password |
 
 ## Done when
 
-A push to your source repo's `main` fires the trigger workflow → your project's runner picks it
-up → kaniko builds and pushes to GHCR → `gitops-bot` bumps the tag in your deploy repo → ArgoCD
-syncs → the Rollout canaries in, paused, at `<app>-canary.homelab.arpa`.
+A push to `main` in your source repo builds the image, pushes it to GHCR, and commits the tag to
+your deploy repo → ArgoCD syncs → the Rollout canaries in, paused, at
+`<app>-canary.homelab.arpa`.

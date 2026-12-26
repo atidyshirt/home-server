@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [Deploy from GitHub-hosted jobs](deploy-from-github-hosted-jobs.md)
 
 ## Context
 
