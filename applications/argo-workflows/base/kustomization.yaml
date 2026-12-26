@@ -41,9 +41,6 @@ helmCharts:
                         - key: node-role.homelab/tier
                           operator: In
                           values: ["transient"]
-      server:
-        extraArgs:
-          - --auth-mode=server
       workflow:
         serviceAccount:
           create: true
@@ -54,7 +51,6 @@ resources:
   - sensor-rbac.yaml
   - onepassword-items.yaml
   - workflowtemplates/build-and-deploy.yaml
-  - httproute.yaml
   - ../../ghcr-pull-secret/base
   - servicemonitor.yaml
   # The argo-workflows chart's own CRDs (Workflow/WorkflowTemplate/CronWorkflow/etc.) don't
@@ -87,18 +83,3 @@ patches:
         name: placeholder
         annotations:
           argocd.argoproj.io/sync-wave: "-1"
-
-replacements:
-  - source:
-      kind: HTTPRoute
-      name: argo-workflows
-      fieldPath: metadata.annotations.addons_domain
-    targets:
-      - select:
-          kind: HTTPRoute
-          name: argo-workflows
-        fieldPaths:
-          - spec.hostnames.0
-        options:
-          delimiter: '.'
-          index: 1

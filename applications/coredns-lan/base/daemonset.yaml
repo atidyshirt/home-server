@@ -54,6 +54,11 @@ spec:
         - name: coredns
           image: coredns/coredns:1.14.6
           args: ["-conf", "/etc/coredns/Corefile"]
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 128Mi
           ports:
             - containerPort: 53
               protocol: UDP

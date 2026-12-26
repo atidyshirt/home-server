@@ -8,11 +8,29 @@ helmCharts:
     releaseName: onepassword-connect
     namespace: onepassword
     valuesInline:
+      connect:
+        api:
+          resources:
+            requests:
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+        sync:
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 128Mi
       operator:
         create: true
         authMethod: connect
         autoRestart: true
         pollingInterval: 1800
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 128Mi
       acceptanceTests:
         healthCheck:
           enabled: false
