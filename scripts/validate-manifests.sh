@@ -42,7 +42,8 @@ for dir in applications/*/base; do
   # one file per document first to sidestep the bug.
   splitdir="$(mktemp -d)"
   trap 'rm -rf "$splitdir"' EXIT
-  $render | yq -s "\"$splitdir/doc-\" + \$index" -
+  # yq 4.55 and later refuses to write split files outside the current directory.
+  $render | (cd "$splitdir" && yq -s '"doc-" + $index' -)
 
   if ! kubeconform \
     -strict -summary \
