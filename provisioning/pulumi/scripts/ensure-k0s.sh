@@ -6,7 +6,15 @@ if sudo k0s status >/dev/null 2>&1; then
   exit 0
 fi
 
-curl -sSLf https://get.k0s.sh | sudo sh
+K0S_VERSION="v1.36.4+k0s.0"
+K0S_BINARY="k0s-${K0S_VERSION}-$(dpkg --print-architecture)"
+K0S_RELEASE="https://github.com/k0sproject/k0s/releases/download/${K0S_VERSION}"
+K0S_DOWNLOAD="$(mktemp -d)"
+curl -sSLf -o "${K0S_DOWNLOAD}/${K0S_BINARY}" "${K0S_RELEASE}/${K0S_BINARY}"
+curl -sSLf "${K0S_RELEASE}/sha256sums.txt" | grep "\*${K0S_BINARY}$" >"${K0S_DOWNLOAD}/sha256sums.txt"
+(cd "${K0S_DOWNLOAD}" && sha256sum -c sha256sums.txt)
+sudo install -m 0755 "${K0S_DOWNLOAD}/${K0S_BINARY}" /usr/local/bin/k0s
+rm -r "${K0S_DOWNLOAD}"
 
 # The API server's advertise address (spec.api.address) is what gets embedded in the
 # in-cluster `kubernetes` Service's Endpoints (used by every pod for in-cluster API

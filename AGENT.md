@@ -36,6 +36,7 @@ provisioning/pulumi/
                                   #   OIDC + CA-trust + Dex hostAlias patches on argocd-server
                                   #   init(): applies bootstrap/argocd/root-app.yaml + httproute.yaml
         gitopsBridge.ts          # class GitopsBridge extends pulumi.ComponentResource — the in-cluster Secret
+        nfsServer.ts             # class NfsServer extends pulumi.ComponentResource — the NFS export for workspace-nfs
         onePassword.ts           # class OnePassword extends pulumi.ComponentResource — reads its own
                                   #   "onepassword" config for the bootstrap Service Account token
 ```

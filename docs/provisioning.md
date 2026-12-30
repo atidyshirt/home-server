@@ -33,6 +33,7 @@ Then in the [Tailscale admin console](https://login.tailscale.com/admin/machines
 devenv shell
 cd provisioning/pulumi
 npm install
+mkdir -p state
 pulumi login file://./state
 pulumi stack init homelab
 pulumi config set --secret onepassword:serviceAccountToken <your 1Password Service Account token>
@@ -46,6 +47,32 @@ PULUMI_CONFIG_PASSPHRASE=<your passphrase> pulumi up
 > `ensure-k0s.sh` (run as part of this step) calls `tailscale ip -4` on the Pi to set the API server's advertise address and cert SANs - this is why Tailscale has to be up on the Pi *before* this step, not after. See `docs/adr/advertise-api-server-via-tailscale.md`.
 
 After that, ArgoCD owns everything under `addons/` and `applications/`.
+
+### k0s version
+
+`provisioning/pulumi/scripts/ensure-k0s.sh` installs the k0s version in `K0S_VERSION`. The script stops early if k0s already runs, so it never upgrades a live cluster. Pulumi ignores changes to this script for an existing stack.
+
+After you upgrade k0s on the Pi, set `K0S_VERSION` to the output of `sudo k0s version`. Set the same version in `provisioning/laptop-worker/lima.yaml`, because a worker must not be newer than the API server.
+
+### NFS export
+
+`provisioning/pulumi/scripts/ensure-nfs.sh` installs the NFS server and exports `/srv/nfs/homelab-workspace` before ArgoCD syncs the addons. The `workspace-nfs` StorageClass needs this export, and the golf app database uses that StorageClass.
+
+The export allows two clients:
+
+- `10.244.0.0/16`: the default pod CIDR of k0s.
+- The LAN IP of the Pi: the kubelet mounts volumes from the host network, not from a pod IP.
+
+The script does not change an export of this path that is already in `/etc/exports`. It does not change the data in the directory.
+
+### 1Password CRD
+
+Pulumi applies `provisioning/pulumi/manifests/onepassworditem-crd.yaml`, because ArgoCD does not render the `crds/` folder of the chart. The file is a copy of `crds/onepassworditem-crd.yaml` from the `connect` chart. When you change the chart version in `applications/onepassword-operator/base/kustomization.yaml`, replace this file with the copy from the new version:
+
+```bash
+helm pull connect --repo https://1password.github.io/connect-helm-charts --version <version> --untar --untardir /tmp/connect
+cp /tmp/connect/connect/crds/onepassworditem-crd.yaml provisioning/pulumi/manifests/
+```
 
 ## Manual steps
 
@@ -94,7 +121,7 @@ Router/network/IdP-dashboard specific — can't be automated from here.
 ## Adding a transient laptop worker node
 
 See [docs/adr/add-transient-laptop-worker-node.md](adr/add-transient-laptop-worker-node.md) for
-the full design. Three one-time steps, in order:
+the full design. Two one-time steps, in order:
 
 ### 1. Rebuild the Pi (single → multi-node)
 
@@ -105,27 +132,18 @@ live migration: everything is reconstructed, nothing is preserved in place.
 ```bash
 ssh clusteradmin@home-server.local "sudo k0s stop && sudo k0s reset"
 cd provisioning/pulumi
-PULUMI_CONFIG_PASSPHRASE=<your passphrase> pulumi up
+export PULUMI_CONFIG_PASSPHRASE=<your passphrase>
+pulumi stack rm homelab --force --preserve-config
+pulumi stack init homelab
+pulumi up
 ```
+
+Remove the old stack state first. With the old state, `pulumi up` finds no changes and does not install k0s. `--preserve-config` keeps `Pulumi.homelab.yaml`.
 
 Verify: `ssh clusteradmin@home-server.local "sudo k0s kubectl get nodes"` shows one `Ready`
 node, and ArgoCD has synced every addon (including the new `nfs-provisioner`).
 
-### 2. NFS export for the shared build workspace
-
-`applications/nfs-provisioner` needs an NFS server to point at — this runs at the host level on
-the Pi, the same pattern as Tailscale/CA-trust above, rather than as an in-cluster server pod.
-
-```bash
-ssh clusteradmin@home-server.local "sudo apt-get install -y nfs-kernel-server && sudo mkdir -p /srv/nfs/homelab-workspace"
-ssh clusteradmin@home-server.local "echo '/srv/nfs/homelab-workspace 10.244.0.0/16(rw,sync,no_subtree_check,no_root_squash)' | sudo tee -a /etc/exports && sudo exportfs -ra"
-```
-
-`10.244.0.0/16` is k0s's default pod CIDR (kube-router) — confirm it matches post-rebuild
-(`sudo k0s kubectl cluster-info dump | grep -m1 cluster-cidr`) before relying on it, since a
-custom CIDR would need the export range adjusted to match.
-
-### 3. Laptop worker join
+### 2. Laptop worker join
 
 Requires [Lima](https://lima-vm.io) (installed via the dotfiles' nix packages - see
 `users/jordanp/packages.nix` in the dotfiles repo) on the laptop. Not OrbStack: its own

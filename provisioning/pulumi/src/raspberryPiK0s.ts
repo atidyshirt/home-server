@@ -35,6 +35,10 @@ export class RaspberryPiK0s implements KubernetesProvider {
       // have `AcceptEnv NODE_LAN_IP` configured (it doesn't, confirmed live: "ssh:
       // setenv failed").
       create: `export NODE_LAN_IP=${args.nodeLanIp}\n${ensureK0sScript}`,
+    }, {
+      // An update here makes the kubeconfig unknown in preview, which replaces the provider and every resource on it.
+      // https://www.pulumi.com/docs/iac/concepts/resources/options/ignorechanges/
+      ignoreChanges: ["create"],
     });
 
     const getKubeconfig = new command.remote.Command(
