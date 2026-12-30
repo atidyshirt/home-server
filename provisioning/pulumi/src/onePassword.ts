@@ -4,11 +4,7 @@ import * as pulumi from "@pulumi/pulumi";
 import * as k8s from "@pulumi/kubernetes";
 import { getKubernetesProvider } from "./raspberryPiK0s";
 
-const REPO_ROOT = path.join(__dirname, "..", "..", "..");
-const ONEPASSWORD_ITEM_CRD = path.join(
-  REPO_ROOT,
-  "applications/onepassword-operator/base/charts/connect-2.4.1/connect/crds/onepassworditem-crd.yaml",
-);
+const ONEPASSWORD_ITEM_CRD = path.join(__dirname, "..", "manifests", "onepassworditem-crd.yaml");
 
 export class OnePassword extends pulumi.ComponentResource {
   private static instance: OnePassword | undefined;

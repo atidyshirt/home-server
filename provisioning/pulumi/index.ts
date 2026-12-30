@@ -2,6 +2,7 @@ import * as pulumi from "@pulumi/pulumi";
 import { GatewayApi } from "./src/gatewayApi";
 import { ArgoCd } from "./src/argocd";
 import { GitopsBridge } from "./src/gitopsBridge";
+import { NfsServer } from "./src/nfsServer";
 import { OnePassword } from "./src/onePassword";
 
 const gatewayApi = GatewayApi.install();
@@ -14,8 +15,9 @@ const argocd = ArgoCd.install();
 // resolves, so argocd-in-cluster (and everything after it) never gets created.
 const gitopsBridge = GitopsBridge.install({ dependsOn: argocd.installed });
 const onePassword = OnePassword.install();
+const nfsServer = NfsServer.install();
 
-const rootApp = ArgoCd.init({ dependsOn: [gatewayApi, gitopsBridge, onePassword] });
+const rootApp = ArgoCd.init({ dependsOn: [gatewayApi, gitopsBridge, onePassword, nfsServer] });
 // Must run after root-app: Dex/cert-manager are themselves GitOps-managed apps that root-app
 // deploys, so their secrets don't exist until ArgoCD has actually synced them (see
 // ArgoCd.configureDexIntegration's own comment for the from-scratch-rebuild failure this fixes).

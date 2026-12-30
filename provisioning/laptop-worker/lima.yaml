@@ -42,7 +42,12 @@ provision:
       fi
 
       if ! command -v k0s >/dev/null 2>&1; then
-        curl -sSLf https://get.k0s.sh | sh
+        # Keep in sync with K0S_VERSION in provisioning/pulumi/scripts/ensure-k0s.sh:
+        # https://kubernetes.io/releases/version-skew-policy/#kubelet
+        K0S_VERSION="v1.36.4+k0s.0"
+        curl -sSLf -o /tmp/k0s "https://github.com/k0sproject/k0s/releases/download/${K0S_VERSION}/k0s-${K0S_VERSION}-$(dpkg --print-architecture)"
+        install -m 0755 /tmp/k0s /usr/local/bin/k0s
+        rm /tmp/k0s
       fi
 
       # Needed for workspace-nfs-backed PVCs (e.g. Argo Workflows' build-and-deploy
