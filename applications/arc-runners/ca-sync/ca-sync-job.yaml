@@ -92,14 +92,10 @@ spec:
       restartPolicy: Never
       containers:
         - name: sync-ca
-          image: alpine:3.20
+          image: alpine/kubectl:1.36.4@sha256:a2cd8ee034cbe04d651e565b3373299b31921de5c2af86490559e21b3e197808
           command: [sh, -c]
           args:
             - |
               set -eu
-              apk add --no-cache curl >/dev/null
-              curl -sL "https://dl.k8s.io/release/v1.35.8/bin/linux/arm64/kubectl" -o /usr/local/bin/kubectl
-              chmod +x /usr/local/bin/kubectl
-
               kubectl get secret homelab-ca-secret -n cert-manager -o jsonpath='{.data.ca\.crt}' | base64 -d > /tmp/ca.crt
               kubectl create configmap homelab-ca --from-file=ca.crt=/tmp/ca.crt -n arc-runners --dry-run=client -o yaml | kubectl apply -f -
