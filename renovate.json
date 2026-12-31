@@ -1,0 +1,99 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Pacific/Auckland",
+  "schedule": ["* 0-5 * * 1"],
+  "automerge": false,
+  "kubernetes": {
+    "managerFilePatterns": ["/^applications/.+\\.ya?ml$/"]
+  },
+  "postUpdateOptions": ["helmUpdateSubChartArchives"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Argo CD version in the Pulumi config",
+      "managerFilePatterns": ["/^provisioning/pulumi/Pulumi\\..+\\.yaml$/"],
+      "matchStrings": ["argocd:version: (?<currentValue>v\\S+)"],
+      "depNameTemplate": "argoproj/argo-cd",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Gateway API version in the Pulumi config",
+      "managerFilePatterns": ["/^provisioning/pulumi/Pulumi\\..+\\.yaml$/"],
+      "matchStrings": ["gatewayapi:version: (?<currentValue>v\\S+)"],
+      "depNameTemplate": "kubernetes-sigs/gateway-api",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Argo CD rollout extension",
+      "managerFilePatterns": ["/^provisioning/pulumi/src/argocd\\.ts$/"],
+      "matchStrings": ["ROLLOUTS_EXTENSION_VERSION = \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "argoproj-labs/rollout-extension",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Argo CD extension installer image",
+      "managerFilePatterns": ["/^provisioning/pulumi/src/argocd\\.ts$/"],
+      "matchStrings": ["ROLLOUTS_EXTENSION_INSTALLER_VERSION = \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "quay.io/argoprojlabs/argocd-extension-installer",
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One grouped PR each week. Each major version gets its own PR.",
+      "matchPackageNames": ["*"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "groupName": "weekly updates"
+    },
+    {
+      "description": "Pulumi applies these files, not ArgoCD.",
+      "matchFileNames": ["provisioning/pulumi/**"],
+      "prBodyNotes": ["The merge does not apply the changes in `provisioning/pulumi`. Run `pulumi up` after the merge."]
+    },
+    {
+      "description": "The rollout extension needs Argo CD 3.5 or later.",
+      "matchDepNames": [
+        "argoproj/argo-cd",
+        "argoproj-labs/rollout-extension",
+        "quay.io/argoprojlabs/argocd-extension-installer"
+      ],
+      "groupName": "Argo CD",
+      "prBodyNotes": [
+        "Before the merge, make sure that the rollout extension supports this Argo CD version. Use the kustomize and Helm versions of this Argo CD release in the PR checks."
+      ]
+    },
+    {
+      "description": "The CRD reference must be the appVersion of the chart, so both change in one PR.",
+      "matchDepNames": ["argo-workflows", "argoproj/argo-workflows"],
+      "groupName": "Argo Workflows",
+      "separateMajorMinor": false,
+      "prBodyNotes": ["Before the merge, make sure that the CRD `ref` is the same as the `appVersion` of the chart."]
+    },
+    {
+      "description": "Helm does not update the CRD of this chart, and Pulumi applies it from a committed file.",
+      "matchDepNames": ["connect"],
+      "matchFileNames": ["applications/onepassword-operator/**"],
+      "groupName": "1Password Connect",
+      "prBodyNotes": ["Before the merge, copy the `OnePasswordItem` CRD of the new chart to `provisioning/pulumi/manifests/onepassworditem-crd.yaml`. Then run `pulumi up`."]
+    },
+    {
+      "description": "kubectl must stay within one minor version of the API server (1.36). Change this range when k0s changes.",
+      "matchPackageNames": ["alpine/kubectl"],
+      "allowedVersions": "/^1\\.3[5-7]\\./"
+    },
+    {
+      "description": "k0s is a manual upgrade.",
+      "matchPackageNames": ["k0sproject/k0s"],
+      "enabled": false
+    },
+    {
+      "description": "Our own images are not third-party updates.",
+      "matchPackageNames": ["ghcr.io/atidyshirt/**"],
+      "enabled": false
+    }
+  ]
+}
