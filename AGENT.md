@@ -226,7 +226,8 @@ ArgoCD's `$secretname:key` config substitution only resolves secrets labeled
 Pulumi copies the value into a new plain `Secret` that does.
 
 ArgoCD's `oidc.config` (`argocd-cm`) points at Dex as an external OIDC provider (not
-`dex.config`, which would mean the bundled sidecar). `argocd-rbac-cm` maps
+`dex.config`, which would mean the bundled sidecar). Pulumi scales the bundled `argocd-dex-server` and
+`argocd-notifications-controller` to zero, because nothing uses them. `argocd-rbac-cm` maps
 `homelab:admin`/`homelab:user` groups to ArgoCD's built-in `role:admin`/`role:readonly` —
 `policy.default: ""` so anyone without one of those two groups gets no access at all.
 
