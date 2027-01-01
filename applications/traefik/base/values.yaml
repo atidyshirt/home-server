@@ -24,6 +24,12 @@ ports:
     port: 9000
   web:
     port: 80
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
   websecure:
     port: 443
 

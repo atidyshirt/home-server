@@ -194,7 +194,7 @@ built to solve it stayed since it's already useful for real encryption. cert-man
 `ClusterIssuer` (wave 1) issues the `homelab-ca` `Certificate` (wave 2, `isCA: true`), which
 backs the `homelab-ca-issuer` `ClusterIssuer` (wave 3). Traefik's wildcard `homelab-dev-tls`
 `Certificate` (in the `traefik` namespace, issued by `homelab-ca-issuer`) backs a `websecure`
-Gateway listener on port 443. Trusting the CA's public cert (never the private key) in an
+Gateway listener on port 443. Traefik redirects all port 80 requests to it. Trusting the CA's public cert (never the private key) in an
 OS/browser keychain is a manual, per-client step — not automatable from here.
 
 **SSO / OIDC**

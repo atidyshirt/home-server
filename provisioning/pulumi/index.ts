@@ -22,4 +22,4 @@ const rootApp = ArgoCd.init({ dependsOn: [gatewayApi, gitopsBridge, onePassword]
 ArgoCd.configureDexIntegration(rootApp);
 
 const domain = new pulumi.Config("homelab").require("domain");
-export const argocdUrl = `http://argo.${domain}`;
+export const argocdUrl = `https://argo.${domain}`;
