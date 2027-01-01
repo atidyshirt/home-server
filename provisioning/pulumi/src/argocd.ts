@@ -70,6 +70,13 @@ export class ArgoCd extends pulumi.ComponentResource {
     );
     this.installed = installed;
 
+    // install.yaml sets no replicas for these, so a later apply keeps them at zero. A delete would not survive it.
+    this.k8sProvider.runCommand(
+      "argocd-scale-down-unused",
+      "sudo k0s kubectl scale deployment argocd-dex-server argocd-notifications-controller -n argocd --replicas=0",
+      { dependsOn: installed, parent: this },
+    );
+
     new k8s.core.v1.ConfigMapPatch(
       "argocd-cm-kustomize-helm",
       {
