@@ -3,7 +3,12 @@ kind: ApplicationSet
 metadata:
   name: addon-tailscale-operator
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
 spec:
+  syncPolicy:
+    applicationsSync: create-update
+    preserveResourcesOnDeletion: true
   generators:
     - clusters:
         selector:

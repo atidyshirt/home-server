@@ -94,6 +94,10 @@ templated directly by Pulumi (it's the one file Pulumi applies, not ArgoCD-gener
 finalizer cascade-delete the addon's resources without touching `applications/monitoring/base`.
 Toggle: `pulumi config set --path homelab:addonToggles.monitoring true` (or `false`) then `pulumi up`.
 
+Nine appsets set `applicationsSync: create-update`, `preserveResourcesOnDeletion: true` and
+`Prune=false` while they move to one shared appset. For these, a toggle to `false` or a deleted
+appset file removes nothing. Delete the `Application` and its resources by hand.
+
 **AppProjects**
 
 One `ApplicationSet` controls exactly one namespace — enforced, not just convention, via each
